@@ -1,0 +1,48 @@
+rule_code: FIN-REFUND-001
+domain: financeiro
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: "2026-03-01T00:00:00Z"
+    source_ref: seed
+    natural_language: "Reembolsos acima de R$ 100 exigem aprovação do líder de atendimento"
+    content:
+      severity: high
+      rationale: "Primeira versão do limite de reembolso automático."
+      condition:
+        description_any: [reembolso, estorno, refund]
+        amount_gte: 100
+      action:
+        message: "Reembolsos acima de R$ 100 exigem aprovação do líder de atendimento"
+        forbids_any: [sem aprovacao, automatico, auto-aprovar, bypass]
+        requires_any: [aprovacao do lider, aprovado pelo lider, lider de atendimento]
+  - version: 2
+    valid_from: "2026-03-01T00:00:00Z"
+    valid_to: "2026-10-01T00:00:00Z"
+    source_ref: seed
+    natural_language: "Reembolsos acima de R$ 300 exigem aprovação de gerente"
+    content:
+      severity: high
+      rationale: "Limite reajustado após revisão semestral."
+      condition:
+        description_any: [reembolso, estorno, refund]
+        amount_gte: 300
+      action:
+        message: "Reembolsos acima de R$ 300 exigem aprovação de gerente"
+        forbids_any: [sem aprovacao, automatico, auto-aprovar, bypass]
+        requires_any: [aprovacao de gerente, aprovado por gerente, aprovacao manual, manager approval]
+  - version: 3
+    valid_from: "2026-10-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Reembolsos acima de R$ 500 exigem aprovação de gerente"
+    content:
+      severity: high
+      rationale: "Limite atual; reembolsos acima de R$ 500 não podem ser automáticos."
+      condition:
+        description_any: [reembolso, estorno, refund]
+        amount_gte: 500
+      action:
+        message: "Reembolsos acima de R$ 500 exigem aprovação de gerente"
+        forbids_any: [sem aprovacao, automatico, automaticamente, auto-aprovar, bypass]
+        requires_any: [aprovacao de gerente, aprovado por gerente, aprovacao manual, manager approval]

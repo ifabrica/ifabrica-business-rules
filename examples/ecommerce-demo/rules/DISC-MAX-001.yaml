@@ -1,0 +1,33 @@
+rule_code: DISC-MAX-001
+domain: desconto
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: "2026-07-01T00:00:00Z"
+    source_ref: seed
+    natural_language: "Desconto máximo de 30% sem aprovação da diretoria"
+    content:
+      severity: high
+      rationale: "Limite de desconto vigente até julho de 2026."
+      condition:
+        description_any: [desconto, cupom, promocao]
+        percent_gte: 30
+      action:
+        message: "Desconto máximo de 30% sem aprovação da diretoria"
+        forbids_any: [desconto para todos, sem aprovacao]
+        requires_any: [diretoria, aprovacao da diretoria]
+  - version: 2
+    valid_from: "2026-07-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Desconto máximo de 50% sem aprovação da diretoria"
+    content:
+      severity: high
+      rationale: "Novo teto de desconto aprovado pela diretoria."
+      condition:
+        description_any: [desconto, cupom, promocao]
+        percent_gte: 50
+      action:
+        message: "Desconto máximo de 50% sem aprovação da diretoria"
+        forbids_any: [desconto para todos, sem aprovacao]
+        requires_any: [diretoria, aprovacao da diretoria]

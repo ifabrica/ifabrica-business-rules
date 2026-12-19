@@ -1,0 +1,16 @@
+rule_code: FIN-REFUND-002
+domain: financeiro
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Reembolsos parciais devem preservar o valor do frete original"
+    content:
+      severity: medium
+      rationale: "O cliente não pode ser penalizado com a retenção do frete em reembolso parcial."
+      condition:
+        description_any: [reembolso parcial, estorno parcial]
+      action:
+        message: "Reembolsos parciais devem preservar o valor do frete original"
+        forbids_any: [nao reembolsar o frete, excluir o frete, sem o frete, desconsiderar o frete]

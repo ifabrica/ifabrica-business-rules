@@ -1,0 +1,16 @@
+rule_code: PAY-CARD-001
+domain: pagamento
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Pagamentos com cartão devem ser tokenizados; nunca armazenar PAN ou CVV"
+    content:
+      severity: high
+      rationale: "Requisito PCI-DSS."
+      condition:
+        description_any: [cartao, pan, cvv, tokenizacao, dados do cartao]
+      action:
+        message: "Pagamentos com cartão devem ser tokenizados; nunca armazenar PAN ou CVV"
+        forbids_any: [armazenar cvv, logar numero do cartao, salvar pan, cvv em texto claro, gravar cartao, armazenar numero do cartao, armazenar o pan]

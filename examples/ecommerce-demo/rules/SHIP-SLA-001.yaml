@@ -1,0 +1,16 @@
+rule_code: SHIP-SLA-001
+domain: frete
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "O prazo máximo de entrega é de 7 dias úteis; atrasos geram cupom de 10%"
+    content:
+      severity: medium
+      rationale: "SLA acordado com o cliente e compensação por atraso."
+      condition:
+        description_any: [prazo de entrega, sla de entrega, atraso na entrega]
+      action:
+        message: "O prazo máximo de entrega é de 7 dias úteis; atrasos geram cupom de 10%"
+        forbids_any: ["10 dias", "15 dias", sem cupom, remover cupom, sem compensacao]

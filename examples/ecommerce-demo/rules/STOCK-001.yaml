@@ -1,0 +1,16 @@
+rule_code: STOCK-001
+domain: estoque
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Reserva de estoque expira em 15 minutos se o pagamento não for confirmado"
+    content:
+      severity: high
+      rationale: "Evita travamento de estoque por pedidos abandonados."
+      condition:
+        description_any: [reserva de estoque, estoque reservado, expiracao da reserva]
+      action:
+        message: "Reserva de estoque expira em 15 minutos se o pagamento não for confirmado"
+        forbids_any: [nao expirar, sem expiracao, "24 horas", "1 hora", liberar imediatamente]

@@ -1,0 +1,14 @@
+rule_code: FIN-REFUND-001
+domain: financeiro
+natural_language: "Reembolsos acima de R$ 750 exigem aprovação de gerente"
+source_ref: "PR-123"
+content:
+  severity: high
+  rationale: "Limite elevado conforme decisão da diretoria em dezembro/2026."
+  condition:
+    description_any: [reembolso, estorno, refund]
+    amount_gte: 750
+  action:
+    message: "Reembolsos acima de R$ 750 exigem aprovação de gerente"
+    forbids_any: [sem aprovacao, automatico, automaticamente, auto-aprovar, bypass]
+    requires_any: [aprovacao de gerente, aprovado por gerente, aprovacao manual, manager approval]

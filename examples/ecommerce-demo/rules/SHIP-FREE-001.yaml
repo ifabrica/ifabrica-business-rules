@@ -1,0 +1,18 @@
+rule_code: SHIP-FREE-001
+domain: frete
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Frete grátis somente para pedidos acima de R$ 299"
+    content:
+      severity: high
+      rationale: "Política comercial vigente para frete grátis."
+      condition:
+        description_any: [frete gratis, free shipping, frete gratuito]
+        amount_lt: 299
+      action:
+        message: "Frete grátis somente para pedidos acima de R$ 299"
+        forbids_any: [frete gratis para todos, sem valor minimo, remover o valor minimo]
+        requires_any: ["r$ 299", "299", "acima de 299"]

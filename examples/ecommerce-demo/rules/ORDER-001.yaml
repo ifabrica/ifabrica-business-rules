@@ -1,0 +1,17 @@
+rule_code: ORDER-001
+domain: pedidos
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Alterações de status do pedido devem publicar o evento orders.status-changed"
+    content:
+      severity: medium
+      rationale: "Integrações downstream (notificações, logística) dependem do evento."
+      condition:
+        description_any: [status do pedido, status-changed, orders.status]
+      action:
+        message: "Alterações de status do pedido devem publicar o evento orders.status-changed"
+        forbids_any: [remover o evento, nao publicar, deixar de publicar, desativar o evento]
+        requires_any: [orders.status-changed, publicar evento, evento de status]

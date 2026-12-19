@@ -1,0 +1,16 @@
+rule_code: LGPD-001
+domain: privacidade
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Dados pessoais só podem ser tratados para a finalidade informada; exclusão mediante solicitação em até 15 dias"
+    content:
+      severity: high
+      rationale: "Conformidade com a LGPD."
+      condition:
+        description_any: [dados pessoais, lgpd, exclusao de conta, exclusao de dados, cpf, email do cliente]
+      action:
+        message: "Dados pessoais só podem ser tratados para a finalidade informada; exclusão mediante solicitação em até 15 dias"
+        forbids_any: [sem consentimento, vender dados, compartilhar com terceiros, ignorar exclusao, manter dados apos exclusao, excluir dados apenas]

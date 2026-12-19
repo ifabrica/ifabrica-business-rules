@@ -1,0 +1,32 @@
+name: License audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # semanal (segunda-feira 06:00 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Auditoria de licenças das dependências
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv e Python 3.11
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: uv sync --extra dev --python 3.11
+
+      - name: Auditar licenças (MIT/Apache-2.0/BSD + exceções explícitas)
+        run: uv run python scripts/check_licenses.py

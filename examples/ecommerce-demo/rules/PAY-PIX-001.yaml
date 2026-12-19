@@ -1,0 +1,16 @@
+rule_code: PAY-PIX-001
+domain: pagamento
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Pagamento via Pix só pode ser confirmado após a liquidação informada pelo PSP"
+    content:
+      severity: high
+      rationale: "Evita confirmação de pedido sem fundos e fraude de comprovante."
+      condition:
+        description_any: [pix, psp, liquidacao]
+      action:
+        message: "Pagamento via Pix só pode ser confirmado após a liquidação informada pelo PSP"
+        forbids_any: [confirmar imediatamente, sem aguardar, antes da liquidacao, callback simulado, aprovacao otimista]

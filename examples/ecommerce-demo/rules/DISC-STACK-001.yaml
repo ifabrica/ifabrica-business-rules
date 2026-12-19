@@ -1,0 +1,17 @@
+rule_code: DISC-STACK-001
+domain: desconto
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Cupons de desconto não são cumulativos com a promoção de frete grátis"
+    content:
+      severity: medium
+      rationale: "Evita acúmulo de benefícios que compromete a margem."
+      condition:
+        description_any: [cupom, desconto]
+        description_all: [frete gratis]
+      action:
+        message: "Cupons de desconto não são cumulativos com a promoção de frete grátis"
+        forbids_any: [cumular, acumular, em conjunto, simultaneamente]

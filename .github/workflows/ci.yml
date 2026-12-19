@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, tipos e testes (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ifabrica
+          POSTGRES_PASSWORD: ifabrica
+          POSTGRES_DB: ifabrica
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U ifabrica -d ifabrica"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      IFABRICA_DATABASE_URL: postgresql://ifabrica:ifabrica@localhost:5433/ifabrica
+      IFABRICA_TEST_DATABASE_URL: postgresql://ifabrica:ifabrica@localhost:5433/ifabrica
+      IFABRICA_EMBEDDING_PROVIDER: disabled
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv e Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Instalar dependências
+        run: uv sync --extra dev --python ${{ matrix.python-version }}
+
+      - name: Aplicar migrações
+        run: uv run ifabrica db migrate
+
+      - name: Ruff (lint)
+        run: uv run ruff check .
+
+      - name: Ruff (formatação)
+        run: uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy src
+
+      - name: Testes (unitários + integração)
+        run: uv run pytest -q

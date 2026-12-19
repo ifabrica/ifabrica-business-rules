@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ifabrica-business-rules"
+version = "0.1.0"
+description = "Governança de regras de negócio assistida por IA: servidor MCP, Temporal RAG e gate executável em git hooks."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "ifabrica-business-rules contributors" }]
+keywords = ["mcp", "business-rules", "temporal-rag", "guardrails", "governance", "llm"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = [
+  "fastmcp>=2.10,<4",
+  "mcp>=1.9",
+  "psycopg[binary]>=3.2",
+  "pgvector>=0.3",
+  "numpy>=1.26",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "typer>=0.12",
+  "rich>=13.7",
+  "PyYAML>=6.0",
+  "httpx>=0.27",
+  "fastembed>=0.4",
+  "neo4j>=5.20",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "types-PyYAML>=6.0",
+  "pip-licenses>=4.4",
+]
+
+[project.scripts]
+ifabrica = "ifabrica.cli.main:app"
+ifabrica-business-rules-mcp = "ifabrica.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/ifabrica/ifabrica-business-rules"
+Repository = "https://github.com/ifabrica/ifabrica-business-rules"
+Issues = "https://github.com/ifabrica/ifabrica-business-rules/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ifabrica"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires PostgreSQL (docker compose up -d)"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RET", "C4"]
+ignore = ["B008", "RET504"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["ifabrica"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+ignore_missing_imports = true

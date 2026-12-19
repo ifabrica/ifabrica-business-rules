@@ -1,0 +1,29 @@
+rule_code: RETURN-001
+domain: devolucao
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: "2026-09-01T00:00:00Z"
+    source_ref: seed
+    natural_language: "Devolução só é aceita em até 7 dias corridos após a entrega, com produto sem uso"
+    content:
+      severity: high
+      rationale: "Política de devolução vigente até setembro de 2026."
+      condition:
+        description_any: [devolucao, devolver, troca]
+      action:
+        message: "Devolução só é aceita em até 7 dias corridos após a entrega, com produto sem uso"
+        forbids_any: ["30 dias", "15 dias", independente do estado, produto usado, sem verificar uso]
+  - version: 2
+    valid_from: "2026-09-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Devolução em até 7 dias corridos após a entrega, com produto sem uso; produtos de higiene são inelegíveis"
+    content:
+      severity: high
+      rationale: "Política atual inclui restrição a produtos de higiene."
+      condition:
+        description_any: [devolucao, devolver, troca]
+      action:
+        message: "Devolução em até 7 dias corridos após a entrega, com produto sem uso; produtos de higiene são inelegíveis"
+        forbids_any: ["30 dias", "15 dias", independente do estado, produto usado, sem verificar uso, higiene]

@@ -1,0 +1,17 @@
+rule_code: CANCEL-001
+domain: cancelamento
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Pedido já faturado só pode ser cancelado com estorno da cobrança"
+    content:
+      severity: high
+      rationale: "Proteção do consumidor: não é permitido cancelar mantendo a cobrança."
+      condition:
+        description_any: [pedido faturado, cancelar pedido faturado, cancelamento de pedido faturado]
+      action:
+        message: "Pedido já faturado só pode ser cancelado com estorno da cobrança"
+        forbids_any: [sem estorno, nao estornar, manter a cobranca, manter cobranca]
+        requires_any: [estorno, estornar]

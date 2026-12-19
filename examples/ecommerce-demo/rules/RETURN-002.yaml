@@ -1,0 +1,16 @@
+rule_code: RETURN-002
+domain: devolucao
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Produto com defeito tem direito a troca em até 30 dias"
+    content:
+      severity: medium
+      rationale: "Garantia legal de 30 dias para produtos com defeito."
+      condition:
+        description_any: [troca por defeito, devolucao por defeito, produto com defeito, prazo de troca de produto com defeito]
+      action:
+        message: "Produto com defeito tem direito a troca em até 30 dias"
+        requires_any: ["30 dias", trinta dias]

@@ -1,0 +1,16 @@
+rule_code: CANCEL-002
+domain: cancelamento
+versions:
+  - version: 1
+    valid_from: "2025-01-01T00:00:00Z"
+    valid_to: null
+    source_ref: seed
+    natural_language: "Cancelamento solicitado em até 24h tem reembolso integral, sem taxa"
+    content:
+      severity: medium
+      rationale: "Direito de arrependimento em 24 horas."
+      condition:
+        description_any: [cancelamento em ate 24h, cancelar em ate 24h, cancelamento 24h]
+      action:
+        message: "Cancelamento solicitado em até 24h tem reembolso integral, sem taxa"
+        forbids_any: [taxa, cobranca, retencao]
