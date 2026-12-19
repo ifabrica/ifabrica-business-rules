@@ -4,6 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) ![Status](https://img.shields.io/badge/status-Fase%200–1-blue)
 
+- ⚙️ [Configuração detalhada](docs/CONFIGURATION.md) — todas as variáveis, Docker Compose, receitas e diagnóstico
 - 📘 [Plano de implementação](docs/PLAN.md)
 - 🏗️ [Arquitetura](docs/ARCHITECTURE.md) · [Modelo de dados](docs/DATA_MODEL.md) · [Contrato MCP](docs/MCP_CONTRACT.md) · [Gate](docs/GATE.md)
 - 🔌 Clientes: [Claude Code](docs/CLIENTS/claude-code.md) · [Cursor](docs/CLIENTS/cursor.md) · [Grok Build](docs/CLIENTS/grok-build.md)
@@ -149,7 +150,9 @@ ifabrica approve 3f1c... --approver alice --token <TOKEN>
 
 ## Configuração
 
-Todas as variáveis usam `IFABRICA_*` (veja [.env.example](.env.example)). Principais:
+Guia completo (todas as variáveis, camadas Docker Compose x aplicação, receitas e diagnóstico): **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)**. Arquivo-modelo: [.env.example](.env.example).
+
+Resumo das principais variáveis (`IFABRICA_*`):
 
 | Variável | Default | Descrição |
 |---|---|---|
@@ -157,14 +160,17 @@ Todas as variáveis usam `IFABRICA_*` (veja [.env.example](.env.example)). Princ
 | `IFABRICA_MCP_READONLY` / `MCP_READONLY` | `false` | Bloqueia ferramentas W e usa `READONLY_DATABASE_URL` nas leituras |
 | `IFABRICA_EMBEDDING_PROVIDER` | `auto` | `auto` \| `fastembed` \| `api` \| `disabled` |
 | `IFABRICA_EMBEDDING_MODEL` | `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` | Modelo FastEmbed (768 dims; download no primeiro uso) |
+| `IFABRICA_EMBEDDING_CACHE_DIR` | — | Cache persistente do modelo FastEmbed/reranker (recomendado; padrão cai no tmp do sistema) |
 | `IFABRICA_EMBEDDING_API_KEY` | — | Habilita o provider `api` (endpoint compatível OpenAI) |
 | `IFABRICA_RERANK_ENABLED` | `false` | Reranker cross-encoder opcional (`BAAI/bge-reranker-base`) |
 | `IFABRICA_RRF_K` | `60` | Constante do Reciprocal Rank Fusion |
 | `IFABRICA_MIN_CONFIDENCE` | `0.75` | Abaixo disso, BLOCK vira WARN |
 | `IFABRICA_APPROVAL_TOKEN_TTL_MINUTES` | `15` | Validade do token de aprovação |
 | `IFABRICA_MCP_COMMAND` | — | Sobrescreve o comando do servidor MCP usado pelo CLI (ex.: `uvx --from ... ifabrica-business-rules-mcp`) |
-| `IFABRICA_MCP_TRANSPORT` | `stdio` | Transporte do servidor MCP (`stdio` \| `http`) |
+| `IFABRICA_MCP_TRANSPORT` | `stdio` | Transporte do servidor MCP (`stdio` \| `http`); lido do ambiente do processo, não do `.env` |
 | `IFABRICA_NEO4J_URL` / `_USER` / `_PASSWORD` | `bolt://localhost:7688` / `neo4j` / `ifabrica-dev` | Grafo (Fase 2) |
+
+> **Docker Compose:** variáveis como `IFABRICA_PG_PORT`, `IFABRICA_PG_PASSWORD` e `IFABRICA_NEO4J_AUTH` são lidas apenas pelo `docker compose` para configurar os containers; a aplicação usa as URLs/credenciais `IFABRICA_DATABASE_URL` e `IFABRICA_NEO4J_*`. Ao mudar portas/credenciais, atualize os dois lados. `IFABRICA_BYPASS` e `IFABRICA_APPROVAL_TOKEN` são lidas apenas do ambiente do processo (não do `.env`). Detalhes e exemplos em [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 ## Desenvolvimento
 

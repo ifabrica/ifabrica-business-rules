@@ -177,7 +177,7 @@ Limites conhecidos da v1: aprovação é autenticação por posse do token (não
 
 ## Implantação e operação
 
-- **Docker Compose** (`docker-compose.yml`): PostgreSQL 16 + pgvector (`pgvector/pgvector:pg16`) publicado em `5433` e Neo4j Community 5 em `7688` (Bolt) / `7475` (HTTP), ambos com healthcheck. O script SQL inicial é montado em `/docker-entrypoint-initdb.d` apenas na criação do volume; em volumes existentes use `ifabrica db migrate`.
+- **Docker Compose** (`docker-compose.yml`): PostgreSQL 16 + pgvector (`pgvector/pgvector:pg16`) publicado em `5433` e Neo4j Community 5 em `7688` (Bolt) / `7475` (HTTP), ambos com healthcheck. O script SQL inicial é montado em `/docker-entrypoint-initdb.d` apenas na criação do volume; em volumes existentes use `ifabrica db migrate`. As variáveis do Compose (`IFABRICA_PG_*`, `IFABRICA_NEO4J_AUTH`, portas) são separadas das variáveis lidas pela aplicação; detalhes em [CONFIGURATION.md](CONFIGURATION.md).
 - **Migrações**: `ifabrica db migrate` aplica os arquivos SQL de `src/ifabrica/storage/migrations` ainda não registrados em `schema_migrations`, cada um em transação própria. É idempotente.
 - **Seed**: `ifabrica db seed [DIR]` carrega arquivos YAML/JSON (default `examples/ecommerce-demo/rules`), gerando embeddings quando o provider estiver disponível. `--reset` trunca as tabelas; `--no-embed` evita geração de vetores.
 - **Instalação local**: `scripts/install.sh` sobe o compose, aguarda o Postgres saudável, executa `uv sync --extra dev`, migra e carrega o seed.
@@ -186,7 +186,7 @@ Limites conhecidos da v1: aprovação é autenticação por posse do token (não
 
 ## Configuração principal
 
-Todas as variáveis usam o prefixo `IFABRICA_` (veja [.env.example](../.env.example)):
+Todas as variáveis usam o prefixo `IFABRICA_*` (veja [.env.example](../.env.example)). Referência completa, camadas Docker Compose x aplicação, receitas e diagnóstico: **[CONFIGURATION.md](CONFIGURATION.md)**.
 
 | Variável | Default | Uso |
 |---|---|---|
@@ -197,19 +197,24 @@ Todas as variáveis usam o prefixo `IFABRICA_` (veja [.env.example](../.env.exam
 | `IFABRICA_EMBEDDING_PROVIDER` | `auto` | `auto` \| `fastembed` \| `api` \| `disabled` |
 | `IFABRICA_EMBEDDING_MODEL` | `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` | Modelo FastEmbed |
 | `IFABRICA_EMBEDDING_DIM` | `768` | Dimensão esperada do vetor |
+| `IFABRICA_EMBEDDING_CACHE_DIR` | — | Cache persistente do FastEmbed/reranker (padrão: tmp do sistema) |
 | `IFABRICA_EMBEDDING_API_BASE_URL` / `_API_KEY` / `_API_MODEL` | OpenAI / — / `text-embedding-3-small` | Provider `api` |
+| `IFABRICA_EMBEDDING_API_DIM` | — | Dimensão pedida à API (default: `IFABRICA_EMBEDDING_DIM`) |
 | `IFABRICA_EMBEDDING_TIMEOUT` | `20` | Timeout HTTP da API (s) |
 | `IFABRICA_RERANK_ENABLED` | `false` | Liga o cross-encoder opcional |
 | `IFABRICA_RERANKER_MODEL` | `BAAI/bge-reranker-base` | Modelo do reranker |
-| `IFABRICA_RETRIEVAL_LIMIT` | `5` | Top-k padrão |
+| `IFABRICA_RETRIEVAL_LIMIT` | `5` | Declarada; na Fase 1 o limite efetivo é o parâmetro `limit`/`--limit` |
+| `IFABRICA_RETRIEVAL_CANDIDATES` | `50` | Candidatos por lista antes do RRF |
+| `IFABRICA_VALIDATION_CANDIDATE_LIMIT` | `100` | Candidatos avaliados na validação |
 | `IFABRICA_RRF_K` | `60` | Constante do RRF |
 | `IFABRICA_MIN_CONFIDENCE` | `0.75` | Abaixo disso, `BLOCK` vira `WARN` |
 | `IFABRICA_APPROVAL_TOKEN_TTL_MINUTES` | `15` | Validade do token de aprovação |
-| `IFABRICA_NEO4J_URL` / `_USER` / `_PASSWORD` | `bolt://localhost:7688` / `neo4j` / `ifabrica-dev` | Grafo |
-| `IFABRICA_MCP_TRANSPORT` | `stdio` | Transporte do servidor (`stdio` \| `http`) |
+| `IFABRICA_NEO4J_URL` / `_USER` / `_PASSWORD` / `_CONNECT_TIMEOUT` | `bolt://localhost:7688` / `neo4j` / `ifabrica-dev` / `2.0` | Grafo |
+| `IFABRICA_MCP_TRANSPORT` | `stdio` | Transporte do servidor (`stdio` \| `http`); lido do ambiente do processo, não do `.env` |
 | `IFABRICA_MCP_COMMAND` | — | Sobrescreve o comando do servidor usado pelo CLI |
 | `IFABRICA_MCP_CLIENT_TIMEOUT` | `90` | Timeout do cliente MCP do CLI (s) |
-| `IFABRICA_APPROVAL_TOKEN` | — | Alternativa a `--token` em `approve`/`reject` |
+| `IFABRICA_APPROVAL_TOKEN` | — | Alternativa a `--token` em `approve`/`reject` (ambiente do processo, não `.env`) |
+| `IFABRICA_PG_*` / `IFABRICA_NEO4J_AUTH` / `IFABRICA_NEO4J_*_PORT` | ver Compose | Lidas apenas pelo `docker compose` (interpolação do `docker-compose.yml`) |
 
 ## Estado por fase
 
